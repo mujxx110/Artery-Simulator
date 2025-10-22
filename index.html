@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Artery Inflammation Visualizer</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <img
+        src="your-logo.png"
+        alt="HealthFlow Education logo"
+        class="hero-logo"
+      />
+      <h1>Artery Inflammation Visualizer</h1>
+      <p>
+        Explore how physical activity protects your arteries. Drag the slider to
+        see how limited exercise fuels inflammation and plaque build-up that
+        narrows the vessel and slows blood flow.
+      </p>
+    </header>
+
+    <main class="layout">
+      <section class="controls">
+        <label for="exercise-slider">Weekly exercise (minutes)</label>
+        <input
+          type="range"
+          id="exercise-slider"
+          min="0"
+          max="300"
+          step="10"
+          value="150"
+        />
+        <div class="metrics">
+          <div>
+            <span class="metric-label">Activity level:</span>
+            <span id="activity-label">Meets guideline</span>
+          </div>
+          <div>
+            <span class="metric-label">Inflammation score:</span>
+            <span id="inflammation-score">0.25</span>
+          </div>
+          <div>
+            <span class="metric-label">Estimated lumen opening:</span>
+            <span id="lumen-size">100%</span>
+          </div>
+        </div>
+        <p class="hint">
+          Public health guidelines suggest at least 150 minutes of moderate
+          activity per week. Falling short can accelerate plaque growth and
+          shrink the space blood has to flow.
+        </p>
+      </section>
+
+      <section class="visual">
+        <figure class="view-card">
+          <div class="canvas-frame">
+            <svg
+              id="artery-longitudinal"
+              viewBox="0 0 480 260"
+              role="img"
+              aria-labelledby="artery-long-title artery-long-desc"
+            >
+              <title id="artery-long-title">Artery along its length</title>
+              <desc id="artery-long-desc">
+                A curved artery rendered with translucent walls, textured plaque, and flowing
+                red blood cells that react to exercise-linked inflammation.
+              </desc>
+
+              <defs>
+                <linearGradient id="scene-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#132d52" />
+                  <stop offset="50%" stop-color="#1b4d8a" />
+                  <stop offset="100%" stop-color="#f5e6d4" />
+                </linearGradient>
+                <linearGradient
+                  id="wall-gradient"
+                  x1="40"
+                  y1="200"
+                  x2="430"
+                  y2="70"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop offset="0%" stop-color="#a64028" />
+                  <stop offset="35%" stop-color="#c35a32" />
+                  <stop offset="70%" stop-color="#de7d45" />
+                  <stop offset="100%" stop-color="#a64028" />
+                </linearGradient>
+                <linearGradient
+                  id="wall-highlight"
+                  x1="40"
+                  y1="230"
+                  x2="430"
+                  y2="60"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop offset="0%" stop-color="rgba(255,181,133,0.4)" />
+                  <stop offset="45%" stop-color="rgba(255,214,186,0.75)" />
+                  <stop offset="100%" stop-color="rgba(255,255,255,0.05)" />
+                </linearGradient>
+                <radialGradient id="lumen-gradient" cx="45%" cy="45%" r="65%">
+                  <stop offset="0%" stop-color="#ff9595" />
+                  <stop offset="40%" stop-color="#ff6f6f" />
+                  <stop offset="100%" stop-color="#b01c33" />
+                </radialGradient>
+                <radialGradient id="lumen-core" cx="48%" cy="35%" r="75%">
+                  <stop offset="0%" stop-color="rgba(255,210,210,0.7)" />
+                  <stop offset="55%" stop-color="rgba(255,144,144,0.35)" />
+                  <stop offset="100%" stop-color="rgba(255,86,86,0.15)" />
+                </radialGradient>
+                <radialGradient id="rbc-gradient" cx="52%" cy="40%" r="70%">
+                  <stop offset="0%" stop-color="#ffe1e1" />
+                  <stop offset="40%" stop-color="#ff5959" />
+                  <stop offset="100%" stop-color="#8a0f20" />
+                </radialGradient>
+                <filter id="wall-texture" x="-20%" y="-20%" width="140%" height="140%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" seed="12" result="noise" />
+                  <feComposite in="noise" in2="SourceGraphic" operator="arithmetic" k1="0" k2="0.25" k3="0.75" />
+                  <feGaussianBlur stdDeviation="0.6" />
+                </filter>
+                <filter id="soft-glow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="6" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <rect
+                id="scene-background"
+                x="0"
+                y="0"
+                width="480"
+                height="260"
+                fill="url(#scene-bg)"
+              ></rect>
+
+              <g id="artery">
+                <path
+                  id="artery-centerline"
+                  d="M 40 200 C 150 120 280 160 430 80"
+                  fill="none"
+                  stroke="transparent"
+                  stroke-width="1"
+                ></path>
+
+                <path
+                  id="artery-wall"
+                  d="M 40 200 C 150 120 280 160 430 80"
+                  fill="none"
+                  stroke="url(#wall-gradient)"
+                  stroke-width="102"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  filter="url(#wall-texture)"
+                  opacity="0.96"
+                ></path>
+
+                <path
+                  id="artery-highlight"
+                  d="M 45 194 C 150 118 286 152 425 86"
+                  fill="none"
+                  stroke="url(#wall-highlight)"
+                  stroke-width="78"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  opacity="0.9"
+                ></path>
+
+                <path
+                  id="artery-lumen"
+                  d="M 40 200 C 150 120 280 160 430 80"
+                  fill="none"
+                  stroke="url(#lumen-gradient)"
+                  stroke-width="72"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  opacity="0.95"
+                  filter="url(#soft-glow)"
+                ></path>
+
+                <path
+                  id="artery-lumen-core"
+                  d="M 42 198 C 152 118 282 158 432 78"
+                  fill="none"
+                  stroke="url(#lumen-core)"
+                  stroke-width="58"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  opacity="0.8"
+                ></path>
+
+                <g id="artery-cells"></g>
+              </g>
+            </svg>
+          </div>
+          <div class="view-legend">
+            <p class="view-note" id="flow-note">
+              Transparent arterial wall keeps motion visible. With guideline-level exercise,
+              the lumen stays wide and cells glide in organized lanes.
+            </p>
+          </div>
+        </figure>
+      </section>
+
+      <section class="mood-panel">
+        <div class="mood-emoji" id="mood-emoji" aria-hidden="true">
+          <svg viewBox="0 0 120 120" role="img">
+            <defs>
+              <radialGradient id="emoji-face" cx="50%" cy="45%" r="60%">
+                <stop offset="0%" stop-color="#ffdcae" />
+                <stop offset="55%" stop-color="#f8b764" />
+                <stop offset="100%" stop-color="#e88b32" />
+              </radialGradient>
+              <radialGradient id="emoji-gloss" cx="40%" cy="30%" r="50%">
+                <stop offset="0%" stop-color="rgba(255,255,255,0.55)" />
+                <stop offset="100%" stop-color="rgba(255,255,255,0)" />
+              </radialGradient>
+            </defs>
+            <circle cx="60" cy="60" r="54" fill="url(#emoji-face)" />
+            <circle cx="46" cy="48" r="8" fill="#331d0b" opacity="0.92" />
+            <circle cx="74" cy="48" r="8" fill="#331d0b" opacity="0.92" />
+            <path
+              id="emoji-mouth"
+              d="M38 78 C 52 92 68 92 82 78"
+              fill="none"
+              stroke="#331d0b"
+              stroke-width="6"
+              stroke-linecap="round"
+            />
+            <path
+              d="M24 36 C 40 22 80 22 96 36"
+              fill="none"
+              stroke="rgba(255,255,255,0.45)"
+              stroke-width="8"
+              stroke-linecap="round"
+              opacity="0.8"
+            />
+          </svg>
+        </div>
+        <p id="mood-caption">Activity keeps your artery smiling.</p>
+      </section>
+
+    </main>
+
+    <footer>
+      <p>
+        Educational model only. Talk with a health professional for personal
+        guidance.
+      </p>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
